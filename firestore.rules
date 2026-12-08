@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =================================================================
+    // FUNCIONES AUXILIARES DE SEGURIDAD Y VALIDACIÓN
+    // =================================================================
+
+    function esAdmin() {
+      return request.auth != null &&
+        exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function comercianteActivo(database, uid) {
+      return exists(/databases/(default)/documents/usuarios/$(uid)) &&
+        get(/databases/(default)/documents/usuarios/$(uid)).data.tipoCuenta == 'negocio' &&
+        get(/databases/(default)/documents/usuarios/$(uid)).data.get('estadoAprobacion', 'pendiente') in ['pendiente', 'aprobado'];
+    }
+
+    function datosUsuarioValidos(data) {
+      let allowedKeys = ['uid', 'nombreCompleto', 'correo', 'tipoCuenta', 'estadoAprobacion', 'createdAt', 'telefono', 'avatarUrl'];
+      let tipo = data.get('tipoCuenta', '');
+
+      return data.keys().hasAll(['uid', 'nombreCompleto', 'correo', 'tipoCuenta', 'createdAt']) &&
+        data.keys().hasOnly(allowedKeys) &&
+        data.uid is string && data.uid.size() > 0 &&
+        data.nombreCompleto is string && data.nombreCompleto.size() > 0 &&
+        data.correo is string && data.correo.size() > 0 &&
+        tipo in ['usuario', 'negocio'] &&
+        data.createdAt is timestamp &&
+        (data.get('telefono', '') is string) &&
+        (data.get('avatarUrl', '') is string) &&
+        (!data.keys().hasAll(['estadoAprobacion']) ||
+          (tipo == 'usuario' && data.estadoAprobacion == 'aprobado') ||
+          (tipo == 'negocio' && data.estadoAprobacion == 'pendiente')
+        );
+    }
+
+    function negocioValido(data) {
+      let requiredKeys = ['name', 'category', 'location', 'propietarioUid', 'rating', 'isOpen', 'iconEmoji', 'aprobado', 'latitude', 'longitude'];
+      let allowedKeys = ['name', 'category', 'location', 'distance', 'propietarioUid', 'rating', 'isOpen', 'iconEmoji', 'iconBgColorHex', 'aprobado', 'descripcion', 'createdAt', 'actualizadoEn', 'latitude', 'longitude'];
+
+      return data.keys().hasAll(requiredKeys) &&
+        data.keys().hasOnly(allowedKeys) &&
+        data.name is string && data.name.size() > 0 &&
+        data.category is string && data.category.size() > 0 &&
+        data.location is string && data.location.size() > 0 &&
+        data.propietarioUid is string && data.propietarioUid.size() > 0 &&
+        data.rating is number &&
+        data.isOpen is bool &&
+        data.iconEmoji is string &&
+        data.aprobado is bool &&
+        data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+        data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+        (!data.keys().hasAll(['iconBgColorHex']) || data.iconBgColorHex is string) &&
+        (!data.keys().hasAll(['distance']) || data.distance is string) &&
+        (!data.keys().hasAll(['descripcion']) || data.descripcion is string) &&
+        (!data.keys().hasAll(['createdAt']) || data.createdAt is timestamp) &&
+        (!data.keys().hasAll(['actualizadoEn']) || data.actualizadoEn is timestamp);
+    }
+
+    function actualizacionNegocioValida(newData, oldData) {
+      let allowedUpdateKeys = ['name', 'category', 'location', 'distance', 'isOpen', 'iconEmoji', 'iconBgColorHex', 'descripcion', 'actualizadoEn', 'latitude', 'longitude'];
+
+      return request.resource.data.diff(oldData).affectedKeys().hasOnly(allowedUpdateKeys) &&
+        newData.propietarioUid == oldData.propietarioUid &&
+        newData.aprobado == oldData.get('aprobado', false) &&
+        newData.rating == oldData.rating &&
+        newData.get('createdAt', null) == oldData.get('createdAt', null) &&
+        (!newData.keys().hasAll(['name']) || (newData.name is string && newData.name.size() > 0)) &&
+        (!newData.keys().hasAll(['category']) || (newData.category is string && newData.category.size() > 0)) &&
+        (!newData.keys().hasAll(['location']) || (newData.location is string && newData.location.size() > 0)) &&
+        (!newData.keys().hasAll(['distance']) || newData.distance is string) &&
+        (!newData.keys().hasAll(['isOpen']) || newData.isOpen is bool) &&
+        (!newData.keys().hasAll(['iconEmoji']) || newData.iconEmoji is string) &&
+        (!newData.keys().hasAll(['iconBgColorHex']) || newData.iconBgColorHex is string) &&
+        (!newData.keys().hasAll(['descripcion']) || newData.descripcion is string) &&
+        (!newData.keys().hasAll(['latitude']) || (newData.latitude is number && newData.latitude >= -90 && newData.latitude <= 90)) &&
+        (!newData.keys().hasAll(['longitude']) || (newData.longitude is number && newData.longitude >= -180 && newData.longitude <= 180)) &&
+        (!newData.keys().hasAll(['actualizadoEn']) || newData.actualizadoEn is timestamp);
+    }
+
+    // =================================================================
+    // COLECCIÓN: admins
+    // =================================================================
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+
+    // =================================================================
+    // COLECCIÓN: usuarios
+    // =================================================================
+    match /usuarios/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || esAdmin());
+
+      allow create: if request.auth != null
+                     && request.auth.uid == uid
+                     && datosUsuarioValidos(request.resource.data)
+                     && request.resource.data.uid == uid;
+
+      allow update: if (
+                       request.auth != null
+                       && request.auth.uid == uid
+                       && request.resource.data.uid == resource.data.uid
+                       && request.resource.data.correo == resource.data.correo
+                       && request.resource.data.tipoCuenta == resource.data.tipoCuenta
+                       && request.resource.data.get('estadoAprobacion', 'aprobado') == resource.data.get('estadoAprobacion', 'aprobado')
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombreCompleto', 'telefono', 'avatarUrl', 'actualizadoEn'])
+                       && (!request.resource.data.keys().hasAll(['actualizadoEn']) || request.resource.data.actualizadoEn is timestamp)
+                     ) || (
+                       esAdmin()
+                       && resource.data.tipoCuenta == 'negocio'
+                       && request.resource.data.uid == resource.data.uid
+                       && request.resource.data.correo == resource.data.correo
+                       && request.resource.data.tipoCuenta == resource.data.tipoCuenta
+                       && request.resource.data.estadoAprobacion in ['pendiente', 'aprobado', 'rechazado']
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estadoAprobacion', 'actualizadoEn'])
+                       && (!request.resource.data.keys().hasAll(['actualizadoEn']) || request.resource.data.actualizadoEn is timestamp)
+                     );
+
+      allow delete: if false;
+    }
+
+    // =================================================================
+    // COLECCIÓN: negocios
+    // =================================================================
+    match /negocios/{negocioId} {
+      // Lectura: Pública para aprobados (o legacy), propia del comerciante, o admin.
+      allow read: if resource.data.get('aprobado', true) == true
+                     || (request.auth != null && resource.data.propietarioUid == request.auth.uid)
+                     || esAdmin();
+
+      // Creación: Comerciante activo, negocio válido y aprobado = false.
+      allow create: if request.auth != null
+                     && request.resource.data.propietarioUid == request.auth.uid
+                     && comercianteActivo(database, request.auth.uid)
+                     && negocioValido(request.resource.data)
+                     && request.resource.data.aprobado == false;
+
+      // Actualización:
+      // CASO A: Propietario activo actualizando con validación estricta (rating inalterable, createdAt inalterable, propietarioUid y aprobado protegidos).
+      // CASO B: Administrador cambiando 'aprobado' (bool), exigiendo que el propietario esté 'aprobado' si se publica (true).
+      allow update: if (
+                       request.auth != null
+                       && resource.data.propietarioUid == request.auth.uid
+                       && comercianteActivo(database, request.auth.uid)
+                       && actualizacionNegocioValida(request.resource.data, resource.data)
+                       && (!request.resource.data.keys().hasAll(['actualizadoEn']) || request.resource.data.actualizadoEn is timestamp)
+                     ) || (
+                       esAdmin()
+                       && request.resource.data.propietarioUid == resource.data.propietarioUid
+                       && request.resource.data.aprobado is bool
+                       && (
+                            request.resource.data.aprobado == false ||
+                            (
+                              exists(/databases/(default)/documents/usuarios/$(resource.data.propietarioUid)) &&
+                              get(/databases/(default)/documents/usuarios/$(resource.data.propietarioUid)).data.get('estadoAprobacion', 'pendiente') == 'aprobado'
+                            )
+                          )
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aprobado', 'actualizadoEn'])
+                       && (!request.resource.data.keys().hasAll(['actualizadoEn']) || request.resource.data.actualizadoEn is timestamp)
+                     );
+
+      // Borrado: Propietario o administrador.
+      allow delete: if request.auth != null && (resource.data.propietarioUid == request.auth.uid || esAdmin());
+    }
+  }
+}

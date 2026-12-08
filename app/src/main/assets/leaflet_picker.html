@@ -47,6 +47,7 @@
     <script>
         var map;
         var marker;
+        var editMode = new URLSearchParams(window.location.search).get('mode') === 'edit';
 
         function initMap() {
             var defaultLat = 13.7188;
@@ -54,8 +55,13 @@
 
             map = L.map('map', {
                 zoomControl: true,
-                attributionControl: false
+                attributionControl: false,
+                dragging: true,
+                touchZoom: true,
+                tap: true
             }).setView([defaultLat, defaultLng], 15);
+            map.dragging.enable();
+            map.touchZoom.enable();
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
@@ -84,7 +90,7 @@
                 notifyAndroid(e.latlng.lat, e.latlng.lng);
             });
 
-            notifyAndroid(defaultLat, defaultLng);
+            if (!editMode) notifyAndroid(defaultLat, defaultLng);
         }
 
         function notifyAndroid(lat, lng) {
@@ -93,11 +99,11 @@
             }
         }
 
-        function setMarker(lat, lng) {
+        function initializeEditLocation(lat, lng) {
             if (map && marker) {
-                var newLatLng = L.latLng(lat, lng);
-                marker.setLatLng(newLatLng);
-                map.panTo(newLatLng);
+                var location = L.latLng(lat, lng);
+                marker.setLatLng(location);
+                map.setView(location, 15);
             }
         }
 

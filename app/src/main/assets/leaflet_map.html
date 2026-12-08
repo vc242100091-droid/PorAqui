@@ -12,7 +12,7 @@
             height: 100%;
             margin: 0;
             padding: 0;
-            background-color: #E5E7EB;
+            background-color: #F6FAF7;
             font-family: Roboto, -apple-system, sans-serif;
         }
 
@@ -24,16 +24,16 @@
         }
 
         .pin-label {
-            background-color: #011E16;
-            color: #A7F3D0;
+            background-color: #FFFFFF;
+            color: #17352A;
             font-size: 11px;
             font-weight: bold;
             padding: 3px 8px;
             border-radius: 8px;
-            border: 1.5px solid #10B981;
+            border: 1px solid #DDE7E1;
             white-space: nowrap;
             margin-bottom: 2px;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+            box-shadow: 0 2px 6px rgba(20,50,35,0.16);
         }
 
         .pin-bubble {
@@ -45,7 +45,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            box-shadow: 0 3px 8px rgba(20,50,35,0.24);
             border: 2px solid #FFFFFF;
         }
 
@@ -55,30 +55,41 @@
         }
 
         .leaflet-popup-content-wrapper {
-            background-color: #011E16;
-            color: #FFFFFF;
-            border-radius: 12px;
-            border: 1.5px solid #10B981;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            background-color: #FFFFFF;
+            color: #17352A;
+            border-radius: 14px;
+            border: 1px solid #DDE7E1;
+            box-shadow: 0 3px 10px rgba(20,50,35,0.18);
         }
 
         .leaflet-popup-tip {
-            background-color: #011E16;
+            background-color: #FFFFFF;
         }
     </style>
 </head>
 <body>
     <div id="map"></div>
     <script>
-        var map;
-        var markersGroup;
+        var map = null;
+        var markersGroup = null;
+        var isMapInitialized = false;
+        var pendingBusinessesJson = null;
+        var hasFittedInitialBounds = false;
+        var hasUserMovedMap = false;
 
         function initMap() {
+            if (isMapInitialized || map) return;
+            if (typeof L === 'undefined') return;
+
             // Default center: Sonsonate, El Salvador (13.7188, -89.7242)
             map = L.map('map', {
                 zoomControl: false,
                 attributionControl: false
             }).setView([13.7188, -89.7242], 15);
+
+            map.on('dragstart zoomstart', function() {
+                hasUserMovedMap = true;
+            });
 
             // OpenStreetMap Standard Tile Layer for detailed streets and landmarks
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -87,46 +98,126 @@
             }).addTo(map);
 
             markersGroup = L.layerGroup().addTo(map);
+            isMapInitialized = true;
+
+            if (pendingBusinessesJson !== null) {
+                var queued = pendingBusinessesJson;
+                pendingBusinessesJson = null;
+                setBusinesses(queued);
+            }
+
+            if (window.AndroidBridge && typeof window.AndroidBridge.onMapReady === 'function') {
+                window.AndroidBridge.onMapReady();
+            }
+        }
+
+        function isValidCoordinates(lat, lng) {
+            if (lat === null || lat === undefined || lng === null || lng === undefined) return false;
+            var numLat = Number(lat);
+            var numLng = Number(lng);
+            if (!Number.isFinite(numLat) || !Number.isFinite(numLng)) return false;
+            if (numLat < -90 || numLat > 90 || numLng < -180 || numLng > 180) return false;
+            return !(numLat === 0 && numLng === 0);
+        }
+
+        function buildPinElement(name, emoji, isOpen) {
+            var container = document.createElement('div');
+            container.className = 'custom-pin-container';
+
+            var label = document.createElement('div');
+            label.className = 'pin-label';
+            label.textContent = (isOpen ? '• ' : '✕ ') + name;
+
+            var bubble = document.createElement('div');
+            bubble.className = 'pin-bubble';
+
+            var emojiSpan = document.createElement('span');
+            emojiSpan.className = 'pin-emoji';
+            emojiSpan.textContent = emoji;
+
+            bubble.appendChild(emojiSpan);
+            container.appendChild(label);
+            container.appendChild(bubble);
+            return container;
+        }
+
+        function buildPopupElement(name, category) {
+            var popup = document.createElement('div');
+            var title = document.createElement('strong');
+            title.textContent = name;
+            popup.appendChild(title);
+            popup.appendChild(document.createElement('br'));
+            var cat = document.createElement('span');
+            cat.textContent = category;
+            popup.appendChild(cat);
+            return popup;
         }
 
         function setBusinesses(businessesJson) {
-            if (!map) return;
+            if (!isMapInitialized || !map || !markersGroup) {
+                pendingBusinessesJson = businessesJson;
+                return;
+            }
+
+            var openPopupId = null;
+            markersGroup.eachLayer(function(layer) {
+                if (layer._businessId && layer.isPopupOpen && layer.isPopupOpen()) {
+                    openPopupId = layer._businessId;
+                }
+            });
+
             markersGroup.clearLayers();
 
             try {
-                var businesses = typeof businessesJson === 'string' ? JSON.parse(businessesJson) : businessesJson;
+                var businesses = typeof businessesJson === 'string'
+                    ? JSON.parse(businessesJson)
+                    : businessesJson;
+
+                if (!Array.isArray(businesses) || businesses.length === 0) {
+                    return;
+                }
+
                 var bounds = [];
+                var seenIds = Object.create(null);
 
                 businesses.forEach(function(b) {
-                    if (b.latitude && b.longitude) {
-                        var latLng = [b.latitude, b.longitude];
-                        bounds.push(latLng);
+                    if (!b || typeof b !== 'object') return;
+                    var id = typeof b.id === 'string' ? b.id.trim() : '';
+                    if (!id || seenIds[id]) return;
+                    if (!isValidCoordinates(b.latitude, b.longitude)) return;
 
-                        var customHtml = '<div class="custom-pin-container">' +
-                                         '<div class="pin-label">' + (b.isOpen ? '• ' : '✕ ') + b.name + '</div>' +
-                                         '<div class="pin-bubble"><span class="pin-emoji">' + (b.iconEmoji || '🏪') + '</span></div>' +
-                                         '</div>';
+                    seenIds[id] = true;
+                    var latLng = [Number(b.latitude), Number(b.longitude)];
+                    bounds.push(latLng);
 
-                        var customIcon = L.divIcon({
-                            html: customHtml,
-                            className: '',
-                            iconSize: [44, 60],
-                            iconAnchor: [22, 60]
-                        });
+                    var name = typeof b.name === 'string' && b.name.trim() ? b.name.trim() : 'Negocio';
+                    var category = typeof b.category === 'string' && b.category.trim() ? b.category.trim() : 'Otros';
+                    var emoji = typeof b.iconEmoji === 'string' && b.iconEmoji.trim() ? b.iconEmoji.trim() : '🏪';
 
-                        var marker = L.marker(latLng, { icon: customIcon }).addTo(markersGroup);
+                    var customIcon = L.divIcon({
+                        html: buildPinElement(name, emoji, Boolean(b.isOpen)),
+                        className: '',
+                        iconSize: [44, 60],
+                        iconAnchor: [22, 60]
+                    });
 
-                        marker.on('click', function() {
-                            if (window.AndroidBridge && window.AndroidBridge.onBusinessSelected) {
-                                window.AndroidBridge.onBusinessSelected(b.id);
-                            }
-                        });
+                    var marker = L.marker(latLng, { icon: customIcon, title: name }).addTo(markersGroup);
+                    marker._businessId = id;
+                    marker.bindPopup(buildPopupElement(name, category));
 
-                        marker.bindPopup('<b>' + b.name + '</b><br>' + b.category + '<br>📍 ' + b.location);
+                    if (openPopupId === id) {
+                        marker.openPopup();
                     }
+
+                    marker.on('click', function() {
+                        if (window.AndroidBridge && typeof window.AndroidBridge.onBusinessSelected === 'function') {
+                            window.AndroidBridge.onBusinessSelected(id);
+                        }
+                    });
                 });
 
-                if (bounds.length > 0) {
+                if (bounds.length > 0 && !hasFittedInitialBounds && !hasUserMovedMap) {
+                    hasFittedInitialBounds = true;
                     map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
                 }
             } catch (e) {

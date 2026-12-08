@@ -1,12 +1,11 @@
 package com.example.poraqui.ui.map
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -14,8 +13,6 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.poraqui.MainActivity
 import com.example.poraqui.R
 import com.example.poraqui.data.model.Business
@@ -28,9 +25,10 @@ import org.json.JSONObject
 class MapActivity : AppCompatActivity() {
 
     private val viewModel: MapViewModel by viewModels()
-    private lateinit var pinAdapter: MapPinAdapter
-    private lateinit var webViewMap: WebView
-    private var isMapLoaded = false
+    private lateinit var mapWebView: WebView
+    private var isMapReady = false
+    private var pendingBusinessesJson: String? = null
+    private var lastDispatchedJson: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,32 +61,101 @@ class MapActivity : AppCompatActivity() {
             Toast.makeText(this, "Filtros de mapa (Radio: 3.5 km)", Toast.LENGTH_SHORT).show()
         }
 
-        val rvPins = findViewById<RecyclerView>(R.id.rv_map_pins)
-        pinAdapter = MapPinAdapter { business ->
-            viewModel.selectBusiness(business)
-        }
-        rvPins.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-        rvPins.adapter = pinAdapter
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    private fun setupWebView() {
-        webViewMap = findViewById(R.id.web_view_map)
-        webViewMap.settings.javaScriptEnabled = true
-        webViewMap.settings.domStorageEnabled = true
-        webViewMap.addJavascriptInterface(WebAppInterface(), "AndroidBridge")
+    override fun onDestroy() {
+        if (::mapWebView.isInitialized) {
+            mapWebView.removeJavascriptInterface("AndroidBridge")
+            mapWebView.stopLoading()
+        }
+        super.onDestroy()
+    }
 
-        webViewMap.webViewClient = object : WebViewClient() {
+    private fun setupWebView() {
+        mapWebView = findViewById(R.id.webview_map)
+        mapWebView.settings.javaScriptEnabled = true
+        mapWebView.settings.domStorageEnabled = true
+        mapWebView.settings.allowFileAccess = false
+        mapWebView.settings.allowContentAccess = false
+        mapWebView.settings.allowFileAccessFromFileURLs = false
+        mapWebView.settings.allowUniversalAccessFromFileURLs = false
+
+        mapWebView.addJavascriptInterface(
+            MapAndroidBridge(
+                onMapReady = {
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        isMapReady = true
+                        pendingBusinessesJson?.let { json ->
+                            dispatchBusinessesJson(json)
+                            pendingBusinessesJson = null
+                        }
+                    }
+                },
+                onBusinessSelected = { businessId ->
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        viewModel.selectBusinessById(businessId)
+                    }
+                }
+            ),
+            "AndroidBridge"
+        )
+
+        mapWebView.webViewClient = object : android.webkit.WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                isMapLoaded = true
-                viewModel.businesses.value?.let { list ->
-                    sendBusinessesToMap(list)
+                // Fallback if DOMContentLoaded initialized Leaflet before bridge notification
+                view?.evaluateJavascript("typeof isMapInitialized !== 'undefined' && isMapInitialized") { ready ->
+                    if (ready == "true" && !isMapReady && !isFinishing && !isDestroyed) {
+                        isMapReady = true
+                        pendingBusinessesJson?.let { json ->
+                            dispatchBusinessesJson(json)
+                            pendingBusinessesJson = null
+                        }
+                    }
                 }
             }
         }
 
-        webViewMap.loadUrl("file:///android_asset/leaflet_map.html")
+        mapWebView.loadUrl("file:///android_asset/leaflet_map.html")
+    }
+
+    private fun sendBusinessesToMap(businesses: List<Business>) {
+        val jsonArray = JSONArray()
+        for (b in businesses) {
+            val lat = b.latitude
+            val lng = b.longitude
+            if (b.id.isNotBlank() && MapViewModel.isValidCoordinates(lat, lng)) {
+                val obj = JSONObject().apply {
+                    put("id", b.id)
+                    put("name", b.name)
+                    put("category", b.category)
+                    put("location", b.location)
+                    put("isOpen", b.isOpen)
+                    put("iconEmoji", b.iconEmoji)
+                    put("latitude", lat!!)
+                    put("longitude", lng!!)
+                }
+                jsonArray.put(obj)
+            }
+        }
+        val jsonString = jsonArray.toString()
+        if (isMapReady) {
+            if (jsonString != lastDispatchedJson) {
+                dispatchBusinessesJson(jsonString)
+            }
+        } else {
+            pendingBusinessesJson = jsonString
+        }
+    }
+
+    private fun dispatchBusinessesJson(jsonString: String) {
+        lastDispatchedJson = jsonString
+        val safeJsArg = JSONObject.quote(jsonString)
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
+        mapWebView.evaluateJavascript("setBusinesses($safeJsArg)", null)
     }
 
     private fun setupNavigation() {
@@ -142,23 +209,15 @@ class MapActivity : AppCompatActivity() {
             tvRadius.text = radius
         }
 
-        viewModel.businesses.observe(this) { list ->
-            pinAdapter.updateList(list)
-            if (isMapLoaded) {
-                sendBusinessesToMap(list)
-            }
+        viewModel.businesses.observe(this) { businesses ->
+            sendBusinessesToMap(businesses)
         }
 
         viewModel.selectedBusiness.observe(this) { business ->
             tvIcon.text = business.iconEmoji
             tvName.text = business.name
             tvRatingCategory.text = "★ ${business.rating} · ${business.category}"
-            val coordsText = if (business.latitude != 0.0 && business.longitude != 0.0) {
-                "📍 ${business.location} (${String.format("%.4f", business.latitude)}, ${String.format("%.4f", business.longitude)})"
-            } else {
-                "📍 ${business.distance} · ${business.location}"
-            }
-            tvLocation.text = coordsText
+            tvLocation.text = "📍 ${business.distance} · ${business.location}"
 
             if (business.isOpen) {
                 tvStatus.text = "• Abierto"
@@ -169,34 +228,22 @@ class MapActivity : AppCompatActivity() {
             }
         }
     }
+}
 
-    private fun sendBusinessesToMap(list: List<Business>) {
-        val jsonArray = JSONArray()
-        for (b in list) {
-            val obj = JSONObject()
-            obj.put("id", b.id)
-            obj.put("name", b.name)
-            obj.put("category", b.category)
-            obj.put("location", b.location)
-            obj.put("iconEmoji", b.iconEmoji)
-            obj.put("isOpen", b.isOpen)
-            obj.put("latitude", b.latitude)
-            obj.put("longitude", b.longitude)
-            jsonArray.put(obj)
-        }
-
-        val jsonString = jsonArray.toString().replace("'", "\\'")
-        webViewMap.post {
-            webViewMap.evaluateJavascript("setBusinesses('$jsonString')", null)
-        }
+class MapAndroidBridge(
+    private val onMapReady: () -> Unit,
+    private val onBusinessSelected: (String) -> Unit
+) {
+    @JavascriptInterface
+    fun onMapReady() {
+        onMapReady.invoke()
     }
 
-    inner class WebAppInterface {
-        @JavascriptInterface
-        fun onBusinessSelected(id: String) {
-            runOnUiThread {
-                viewModel.selectBusinessById(id)
-            }
+    @JavascriptInterface
+    fun onBusinessSelected(id: String?) {
+        val cleanId = id?.trim() ?: return
+        if (cleanId.isNotEmpty() && cleanId.length <= 128 && cleanId.none { it.isISOControl() }) {
+            onBusinessSelected.invoke(cleanId)
         }
     }
 }

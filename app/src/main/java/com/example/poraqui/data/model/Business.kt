@@ -11,6 +11,6 @@ data class Business(
     val iconEmoji: String,
     val iconBgColorHex: String = "#FDE68A",
     val isDemo: Boolean = true,
-    val latitude: Double = 13.7188,
-    val longitude: Double = -89.7242
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

@@ -26,27 +26,32 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingTop="36dp"
+            android:paddingTop="16dp"
             android:paddingBottom="16dp">
 
             <!-- Header Section (Back Button + Title) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingBottom="12dp">
 
                 <TextView
                     android:id="@+id/btn_back"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_btn_back"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
+                    android:includeFontPadding="true"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:padding="0dp"
                     android:text="‹"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
@@ -56,7 +61,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:text="Explorar negocios"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
@@ -89,8 +94,8 @@
                     android:hint="¿Qué estás buscando?"
                     android:importantForAutofill="no"
                     android:inputType="text"
-                    android:textColor="@color/white"
-                    android:textColorHint="#90A7F3D0"
+                    android:textColor="@color/text_dark_primary"
+                    android:textColorHint="@color/text_muted"
                     android:textSize="13.5sp" />
 
             </LinearLayout>
@@ -114,7 +119,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="10dp"
-                android:textColor="#B3A7F3D0"
+                android:textColor="@color/text_dark_secondary"
                 android:textSize="13sp"
                 tools:text="5 negocios encontrados" />
 
@@ -137,12 +142,12 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:minHeight="62dp"
-        android:background="#01140E"
+        android:background="#FFFFFF"
         app:elevation="12dp"
         app:itemIconSize="22dp"
-        app:itemIconTint="@color/bottom_nav_dark_selector"
+        app:itemIconTint="@color/bottom_nav_light_selector"
         app:itemRippleColor="@null"
-        app:itemTextColor="@color/bottom_nav_dark_selector"
+        app:itemTextColor="@color/bottom_nav_light_selector"
         app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

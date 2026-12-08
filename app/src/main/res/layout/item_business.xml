@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/white"
+            android:textColor="@color/text_dark_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             tools:text="Cafetería La Esquina" />
@@ -57,7 +57,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#A7F3D0"
+            android:textColor="@color/text_dark_secondary"
             android:textSize="12sp"
             tools:text="★ 4.8 · Cafeterías" />
 
@@ -69,7 +69,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#B3A7F3D0"
+            android:textColor="@color/text_dark_secondary"
             android:textSize="11sp"
             tools:text="📍 850 m · Centro de Sonsonate" />
 
@@ -96,7 +96,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:text="›"
-            android:textColor="#A7F3D0"
+            android:textColor="@color/text_dark_secondary"
             android:textSize="16sp"
             android:textStyle="bold" />
 

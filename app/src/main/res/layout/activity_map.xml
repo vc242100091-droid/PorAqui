@@ -5,12 +5,12 @@
     android:id="@+id/map_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#01140E"
+    android:background="#F6FAF7"
     tools:context=".ui.map.MapActivity">
 
-    <!-- Leaflet Web Map View -->
+    <!-- WebView for Leaflet Map background -->
     <WebView
-        android:id="@+id/web_view_map"
+        android:id="@+id/webview_map"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -24,7 +24,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="36dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/bg_dark_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -51,8 +51,8 @@
                 android:id="@+id/tv_map_header_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mapa en Tiempo Real (Leaflet)"
-                android:textColor="@color/white"
+                android:text="Negocios cerca de Sonsonate"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -61,8 +61,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Conectado a Cloud Firestore"
-                android:textColor="#B3A7F3D0"
+                android:text="Radio actual: 3.5 km"
+                android:textColor="@color/text_dark_secondary"
                 android:textSize="11.5sp" />
 
         </LinearLayout>
@@ -72,30 +72,17 @@
             android:id="@+id/btn_map_filter"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_btn_back"
+            android:background="@drawable/bg_map_control"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:text="🎛️"
-            android:textColor="@color/stitch_emerald_bright"
+            android:textColor="@color/brand_green_primary"
             android:textSize="16sp" />
 
     </LinearLayout>
 
-    <!-- Horizontal List of Map Pins -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_map_pins"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="12dp"
-        android:clipToPadding="false"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@+id/ll_bottom_cards_container"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <!-- Bottom Container: Selected Business Card -->
+    <!-- Bottom Container: Info Card + Selected Business Card -->
     <LinearLayout
         android:id="@+id/ll_bottom_cards_container"
         android:layout_width="0dp"
@@ -107,6 +94,55 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <!-- Info Card: MAPA INTERACTIVO -->
+        <LinearLayout
+            android:id="@+id/ll_info_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_map_info_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_map_control"
+                android:gravity="center"
+                android:text="🗺️"
+                android:textSize="18sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_badge_interactive_map"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="2dp"
+                    android:text="MAPA INTERACTIVO"
+                    android:textColor="@color/brand_green_primary"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Explora los negocios disponibles cerca de ti en el mapa."
+                    android:textColor="@color/text_dark_secondary"
+                    android:textSize="11.5sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
         <!-- Selected Business Preview Card -->
         <LinearLayout
             android:id="@+id/ll_selected_business_card"
@@ -114,12 +150,12 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_dark_card"
             android:clickable="true"
-            android:elevation="4dp"
+            android:elevation="2dp"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:padding="10dp">
 
             <!-- Icon Container Box -->
             <FrameLayout
@@ -151,7 +187,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:text="Cafetería La Esquina" />
@@ -161,7 +197,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="#A7F3D0"
+                    android:textColor="@color/text_dark_secondary"
                     android:textSize="12sp"
                     tools:text="★ 4.8 · Cafeterías" />
 
@@ -172,7 +208,7 @@
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="#B3A7F3D0"
+                    android:textColor="@color/text_dark_secondary"
                     android:textSize="11sp"
                     tools:text="📍 850 m · Centro de Sonsonate" />
 
@@ -190,7 +226,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="• Abierto"
-                    android:textColor="#00FF87"
+                    android:textColor="@color/brand_green_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -199,7 +235,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:text="›"
-                    android:textColor="#A7F3D0"
+                    android:textColor="@color/text_dark_secondary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -215,12 +251,12 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:minHeight="62dp"
-        android:background="#01140E"
+        android:background="#FFFFFF"
         app:elevation="12dp"
         app:itemIconSize="22dp"
-        app:itemIconTint="@color/bottom_nav_dark_selector"
+        app:itemIconTint="@color/bottom_nav_light_selector"
         app:itemRippleColor="@null"
-        app:itemTextColor="@color/bottom_nav_dark_selector"
+        app:itemTextColor="@color/bottom_nav_light_selector"
         app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

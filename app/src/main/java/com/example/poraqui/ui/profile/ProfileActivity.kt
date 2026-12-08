@@ -10,13 +10,19 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.poraqui.MainActivity
 import com.example.poraqui.R
+import com.example.poraqui.data.repository.BusinessRepository
+import com.example.poraqui.data.repository.FirestoreResult
 import com.example.poraqui.ui.auth.WelcomeActivity
+import com.example.poraqui.ui.business.BusinessRegistrationActivity
 import com.example.poraqui.ui.explore.ExploreActivity
 import com.example.poraqui.ui.map.MapActivity
 import com.example.poraqui.viewmodel.ProfileViewModel
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -49,12 +55,44 @@ class ProfileActivity : AppCompatActivity() {
     private fun setupViews() {
         val btnBusinessMode = findViewById<TextView>(R.id.btn_business_mode)
         btnBusinessMode.setOnClickListener {
-            startActivity(Intent(this, com.example.poraqui.ui.business.RegisterBusinessActivity::class.java))
-        }
+            val currentUser = FirebaseAuth.getInstance().currentUser
+            if (currentUser == null) {
+                Toast.makeText(this, "Debes iniciar sesión para acceder al Modo Negocio", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-        val rowRegisterBusiness = findViewById<LinearLayout>(R.id.row_register_business)
-        rowRegisterBusiness.setOnClickListener {
-            startActivity(Intent(this, com.example.poraqui.ui.business.RegisterBusinessActivity::class.java))
+            lifecycleScope.launch {
+                val repository = BusinessRepository()
+                when (val result = repository.checkMerchantAccess()) {
+                    is FirestoreResult.Success -> {
+                        val owned = repository.getBusinessesByOwner().firstOrNull()
+                        val intent = Intent(this@ProfileActivity, BusinessRegistrationActivity::class.java)
+                        if (owned != null) intent.putExtra("business_id", owned.id)
+                        startActivity(intent)
+                    }
+                    is FirestoreResult.PermissionDenied -> {
+                        Toast.makeText(
+                            this@ProfileActivity,
+                            "Tu cuenta no está autorizada para registrar negocios (exclusivo para comerciantes pendientes o aprobados)",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    is FirestoreResult.NetworkError -> {
+                        Toast.makeText(
+                            this@ProfileActivity,
+                            "Error de conexión. No fue posible verificar tu perfil.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    else -> {
+                        Toast.makeText(
+                            this@ProfileActivity,
+                            "No se pudo verificar el acceso a la cuenta.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
         }
 
         val rowSaved = findViewById<LinearLayout>(R.id.row_saved_businesses)

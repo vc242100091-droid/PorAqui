@@ -5,8 +5,9 @@
     android:id="@+id/scroll_view_login"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#001A12"
+    android:background="@drawable/bg_stitch_splash_gradient"
     android:fillViewport="true"
+    android:clipToPadding="false"
     tools:context=".ui.auth.LoginActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -22,11 +23,19 @@
             android:background="@drawable/bg_dark_login_header"
             android:orientation="vertical"
             android:paddingHorizontal="24dp"
-            android:paddingTop="48dp"
-            android:paddingBottom="32dp"
+            android:paddingTop="32dp"
+            android:paddingBottom="24dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="end"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter"
+                android:src="@drawable/poraqui_sin_fondo" />
 
             <!-- Logo Row (Pin + PorAquí) -->
             <LinearLayout
@@ -46,7 +55,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="@string/app_name"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
@@ -58,7 +67,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/login_header_title"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
@@ -68,7 +77,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/login_header_subtitle"
-                android:textColor="#A7F3D0"
+                android:textColor="@color/text_dark_secondary"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -90,7 +99,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/login_welcome_title"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -100,7 +109,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="@string/login_welcome_subtitle"
-                android:textColor="#B3A7F3D0"
+                android:textColor="@color/text_dark_secondary"
                 android:textSize="14sp" />
 
             <!-- Email Label -->
@@ -109,7 +118,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:text="@string/login_label_email"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -119,14 +128,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_dark_search_field"
+                android:background="@drawable/bg_business_field"
                 android:hint="@string/login_hint_email"
                 android:importantForAutofill="no"
                 android:inputType="textEmailAddress"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="14dp"
-                android:textColor="@color/white"
-                android:textColorHint="#90A7F3D0"
+                android:textColor="@color/text_dark_primary"
+                android:textColorHint="@color/text_muted"
                 android:textSize="15sp" />
 
             <!-- Password Label -->
@@ -135,29 +144,47 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/login_label_password"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
             <!-- Password Input -->
-            <EditText
-                android:id="@+id/et_password"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_dark_search_field"
-                android:hint="@string/login_hint_password"
-                android:importantForAutofill="no"
-                android:inputType="textPassword"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp"
-                android:textColor="@color/white"
-                android:textColorHint="#90A7F3D0"
-                android:textSize="15sp" />
+                android:layout_marginTop="8dp">
+
+                <EditText
+                    android:id="@+id/et_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_business_field"
+                    android:hint="@string/login_hint_password"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="56dp"
+                    android:paddingBottom="14dp"
+                    android:textColor="@color/text_dark_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="15sp" />
+
+                <ImageButton
+                    android:id="@+id/btn_toggle_login_password"
+                    android:layout_width="48dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end|center_vertical"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/show_password"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_visibility_off" />
+            </FrameLayout>
 
             <!-- Forgot Password Link -->
             <TextView
                 android:id="@+id/tv_forgot_password"
+                android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
@@ -180,7 +207,7 @@
                 android:background="@drawable/bg_stitch_btn_primary"
                 android:text="@string/login_button_submit"
                 android:textAllCaps="false"
-                android:textColor="#01140E"
+                android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -195,20 +222,9 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:padding="6dp"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="14sp"
                 tools:text="¿Aún no tienes cuenta? Regístrate" />
-
-            <!-- Footer Text -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="40dp"
-                android:layout_marginBottom="24dp"
-                android:text="@string/login_footer_text"
-                android:textColor="#719A86"
-                android:textSize="11sp" />
 
         </LinearLayout>
 

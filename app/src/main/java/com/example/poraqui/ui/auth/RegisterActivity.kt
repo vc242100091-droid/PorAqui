@@ -2,9 +2,11 @@ package com.example.poraqui.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -52,10 +54,29 @@ class RegisterActivity : AppCompatActivity() {
         val etName = findViewById<EditText>(R.id.et_register_name)
         val etEmail = findViewById<EditText>(R.id.et_register_email)
         val etPassword = findViewById<EditText>(R.id.et_register_password)
+        val btnTogglePassword = findViewById<ImageButton>(R.id.btn_toggle_register_password)
         val btnSubmit = findViewById<Button>(R.id.btn_register_submit)
+
+        var passwordVisible = false
+        btnTogglePassword.setOnClickListener {
+            val cursorPosition = etPassword.selectionStart
+            passwordVisible = !passwordVisible
+            etPassword.inputType = if (passwordVisible) {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            } else {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            etPassword.setSelection(cursorPosition.coerceAtMost(etPassword.text.length))
+            btnTogglePassword.setImageResource(
+                if (passwordVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off
+            )
+            btnTogglePassword.contentDescription = getString(
+                if (passwordVisible) R.string.hide_password else R.string.show_password
+            )
+        }
         val tvBackToLogin = findViewById<TextView>(R.id.tv_back_to_login)
 
-        val loginLinkText = "¿Ya tienes cuenta? <font color='#00FF87'><b>Inicia sesión</b></font>"
+        val loginLinkText = "¿Ya tienes cuenta? <font color='#0B8457'><b>Inicia sesión</b></font>"
         tvBackToLogin.text = HtmlCompat.fromHtml(loginLinkText, HtmlCompat.FROM_HTML_MODE_LEGACY)
 
         btnBack.setOnClickListener {
@@ -107,11 +128,13 @@ class RegisterActivity : AppCompatActivity() {
                         val firebaseUser = auth.currentUser
                         val uid = firebaseUser?.uid
                         if (uid != null) {
+                            val estadoAprobacion = if (selectedAccountType == "negocio") "pendiente" else "aprobado"
                             val userProfile = hashMapOf(
                                 "uid" to uid,
                                 "nombreCompleto" to fullName,
                                 "correo" to email,
                                 "tipoCuenta" to selectedAccountType,
+                                "estadoAprobacion" to estadoAprobacion,
                                 "createdAt" to FieldValue.serverTimestamp()
                             )
 

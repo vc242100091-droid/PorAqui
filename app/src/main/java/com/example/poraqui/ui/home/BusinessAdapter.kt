@@ -48,7 +48,7 @@ class BusinessAdapter(
 
             if (business.isOpen) {
                 tvStatus.text = "• Abierto"
-                tvStatus.setTextColor(Color.parseColor("#00FF87"))
+                tvStatus.setTextColor(Color.parseColor("#0B8457"))
             } else {
                 tvStatus.text = "• Cerrado"
                 tvStatus.setTextColor(Color.parseColor("#F59E0B"))

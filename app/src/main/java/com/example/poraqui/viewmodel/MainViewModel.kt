@@ -3,10 +3,14 @@ package com.example.poraqui.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.poraqui.data.model.Business
 import com.example.poraqui.data.model.Category
 import com.example.poraqui.data.repository.BusinessRepository
+import com.example.poraqui.data.repository.FirestoreResult
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class MainViewModel(
     private val repository: BusinessRepository = BusinessRepository(),
@@ -26,6 +30,9 @@ class MainViewModel(
     val businesses: LiveData<List<Business>> get() = _businesses
 
     private val allBusinesses = mutableListOf<Business>()
+    private var currentQuery = ""
+    private var businessesJob: Job? = null
+    private var hasRealData = false
 
     init {
         loadUserData()
@@ -45,22 +52,54 @@ class MainViewModel(
 
     private fun loadHomeData() {
         _categories.value = repository.getCategories()
-        repository.getBusinessesFromFirestore { list ->
-            allBusinesses.clear()
-            allBusinesses.addAll(list)
-            _businesses.value = list
+        if (businessesJob?.isActive == true) return
+        businessesJob = viewModelScope.launch {
+            repository.observeNearbyBusinesses().collect { result ->
+                when (result) {
+                    is FirestoreResult.Success -> {
+                        hasRealData = true
+                        allBusinesses.clear()
+                        allBusinesses.addAll(result.data)
+                        applySearchFilter()
+                    }
+                    is FirestoreResult.Empty -> {
+                        allBusinesses.clear()
+                        if (!hasRealData) {
+                            allBusinesses.addAll(repository.getDemoBusinesses())
+                        }
+                        applySearchFilter()
+                    }
+                    is FirestoreResult.NetworkError,
+                    is FirestoreResult.UnknownError -> {
+                        if (!hasRealData) {
+                            allBusinesses.clear()
+                            allBusinesses.addAll(repository.getDemoBusinesses())
+                            applySearchFilter()
+                        }
+                    }
+                    is FirestoreResult.PermissionDenied -> {
+                        hasRealData = false
+                        allBusinesses.clear()
+                        applySearchFilter()
+                    }
+                }
+            }
         }
     }
 
     fun filterBusinesses(query: String) {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) {
-            _businesses.value = allBusinesses
+        currentQuery = query.trim()
+        applySearchFilter()
+    }
+
+    private fun applySearchFilter() {
+        _businesses.value = if (currentQuery.isEmpty()) {
+            allBusinesses.toList()
         } else {
-            _businesses.value = allBusinesses.filter {
-                it.name.contains(trimmed, ignoreCase = true) ||
-                        it.category.contains(trimmed, ignoreCase = true) ||
-                        it.location.contains(trimmed, ignoreCase = true)
+            allBusinesses.filter {
+                it.name.contains(currentQuery, ignoreCase = true) ||
+                        it.category.contains(currentQuery, ignoreCase = true) ||
+                        it.location.contains(currentQuery, ignoreCase = true)
             }
         }
     }

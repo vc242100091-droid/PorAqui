@@ -25,8 +25,8 @@
         <!-- Logo PNG con transparencia -->
         <ImageView
             android:id="@+id/iv_splash_logo"
-            android:layout_width="240dp"
-            android:layout_height="240dp"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
             android:adjustViewBounds="true"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter"
@@ -37,10 +37,10 @@
             android:id="@+id/tv_splash_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
-            android:textColor="@color/white"
+            android:textColor="@color/text_dark_primary"
             android:textSize="24sp"
             android:textStyle="bold"
             tools:text="Descubre lo que\nhay cerca de ti" />
@@ -67,7 +67,7 @@
         android:gravity="center"
         android:orientation="vertical"
         android:paddingHorizontal="48dp"
-        android:paddingBottom="48dp"
+        android:paddingBottom="32dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -89,7 +89,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:text="Iniciando experiencia..."
-            android:textColor="#B3A7F3D0"
+            android:textColor="@color/text_dark_secondary"
             android:textSize="13sp" />
 
     </LinearLayout>

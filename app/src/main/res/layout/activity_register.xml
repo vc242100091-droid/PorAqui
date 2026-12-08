@@ -5,8 +5,9 @@
     android:id="@+id/scroll_view_register"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#001A12"
+    android:background="@drawable/bg_stitch_splash_gradient"
     android:fillViewport="true"
+    android:clipToPadding="false"
     tools:context=".ui.auth.RegisterActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -22,8 +23,8 @@
             android:background="@drawable/bg_dark_login_header"
             android:orientation="vertical"
             android:paddingHorizontal="24dp"
-            android:paddingTop="36dp"
-            android:paddingBottom="28dp"
+            android:paddingTop="28dp"
+            android:paddingBottom="22dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -36,16 +37,18 @@
 
                 <TextView
                     android:id="@+id/btn_back_register"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:background="@drawable/bg_btn_back"
+                    android:background="@drawable/bg_map_control"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
+                    android:includeFontPadding="true"
+                    android:padding="0dp"
                     android:text="‹"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
@@ -72,7 +75,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Crear cuenta"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
@@ -81,7 +84,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="Elige cómo deseas usar PorAquí."
-                android:textColor="#A7F3D0"
+                android:textColor="@color/text_dark_secondary"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -151,7 +154,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="Usuario"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_dark_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -160,7 +163,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Descubre negocios y servicios."
-                        android:textColor="#B3A7F3D0"
+                        android:textColor="@color/text_dark_secondary"
                         android:textSize="11.5sp" />
 
                 </LinearLayout>
@@ -212,7 +215,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="Negocio"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_dark_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -221,7 +224,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Da visibilidad a tu negocio."
-                        android:textColor="#B3A7F3D0"
+                        android:textColor="@color/text_dark_secondary"
                         android:textSize="11.5sp" />
 
                 </LinearLayout>
@@ -234,7 +237,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="Nombre completo"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -243,14 +246,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_dark_search_field"
+                android:background="@drawable/bg_business_field"
                 android:hint="Tu nombre"
                 android:importantForAutofill="no"
                 android:inputType="textPersonName"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="14dp"
-                android:textColor="@color/white"
-                android:textColorHint="#90A7F3D0"
+                android:textColor="@color/text_dark_primary"
+                android:textColorHint="@color/text_muted"
                 android:textSize="15sp" />
 
             <!-- Email Label -->
@@ -259,7 +262,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:text="@string/login_label_email"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -268,14 +271,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_dark_search_field"
+                android:background="@drawable/bg_business_field"
                 android:hint="@string/login_hint_email"
                 android:importantForAutofill="no"
                 android:inputType="textEmailAddress"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="14dp"
-                android:textColor="@color/white"
-                android:textColorHint="#90A7F3D0"
+                android:textColor="@color/text_dark_primary"
+                android:textColorHint="@color/text_muted"
                 android:textSize="15sp" />
 
             <!-- Password Label -->
@@ -284,24 +287,41 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:text="@string/login_label_password"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/et_register_password"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_dark_search_field"
-                android:hint="Crea una contraseña"
-                android:importantForAutofill="no"
-                android:inputType="textPassword"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp"
-                android:textColor="@color/white"
-                android:textColorHint="#90A7F3D0"
-                android:textSize="15sp" />
+                android:layout_marginTop="8dp">
+
+                <EditText
+                    android:id="@+id/et_register_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_business_field"
+                    android:hint="Crea una contraseña"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="56dp"
+                    android:paddingBottom="14dp"
+                    android:textColor="@color/text_dark_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="15sp" />
+
+                <ImageButton
+                    android:id="@+id/btn_toggle_register_password"
+                    android:layout_width="48dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end|center_vertical"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/show_password"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_visibility_off" />
+            </FrameLayout>
 
             <!-- Terms Info Text -->
             <TextView
@@ -309,7 +329,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:text="Al continuar, aceptas los términos y condiciones de PorAquí."
-                android:textColor="#90A7F3D0"
+                android:textColor="@color/text_dark_secondary"
                 android:textSize="12sp" />
 
             <!-- Register Button -->
@@ -321,7 +341,7 @@
                 android:background="@drawable/bg_stitch_btn_primary"
                 android:text="Crear cuenta"
                 android:textAllCaps="false"
-                android:textColor="#01140E"
+                android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -336,7 +356,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:padding="6dp"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="14sp" />
 
         </LinearLayout>

@@ -31,16 +31,16 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="10dp"
             android:text="👋 ¡Bienvenido!"
-            android:textColor="@color/white"
-            android:textSize="22sp"
+            android:textColor="@color/brand_green_primary"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <!-- Logo PNG con transparencia -->
         <ImageView
             android:id="@+id/iv_welcome_logo"
-            android:layout_width="220dp"
-            android:layout_height="220dp"
-            android:layout_marginTop="20dp"
+            android:layout_width="190dp"
+            android:layout_height="190dp"
+            android:layout_marginTop="16dp"
             android:adjustViewBounds="true"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter"
@@ -51,13 +51,22 @@
             android:id="@+id/tv_welcome_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
-            android:textColor="@color/white"
+            android:textColor="@color/text_dark_primary"
             android:textSize="26sp"
             android:textStyle="bold"
             tools:text="Descubre lo que\nhay cerca de ti" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Conecta con restaurantes, cafeterías, tiendas y servicios de tu comunidad."
+            android:textColor="@color/text_dark_secondary"
+            android:textSize="14sp" />
 
     </LinearLayout>
 
@@ -69,7 +78,7 @@
         android:gravity="center"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
-        android:paddingBottom="40dp"
+        android:paddingBottom="28dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -95,7 +104,7 @@
             android:background="@drawable/bg_stitch_btn_secondary"
             android:text="Registrarme gratis"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/brand_green_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
 

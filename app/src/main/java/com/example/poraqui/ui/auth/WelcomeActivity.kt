@@ -34,7 +34,7 @@ class WelcomeActivity : AppCompatActivity() {
         val btnRegister = findViewById<Button>(R.id.btn_welcome_register)
         val tvGuest = findViewById<TextView>(R.id.tv_welcome_guest)
 
-        val sloganText = "Descubre lo que<br><font color='#4EDEA3'>hay cerca de ti</font>"
+        val sloganText = "Descubre lo que<br><font color='#0B8457'>hay cerca de ti</font>"
         tvWelcomeTitle.text = HtmlCompat.fromHtml(sloganText, HtmlCompat.FROM_HTML_MODE_LEGACY)
 
         btnLogin.setOnClickListener {

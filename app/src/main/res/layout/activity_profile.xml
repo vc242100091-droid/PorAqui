@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_stitch_splash_gradient"
+    android:clipChildren="false"
     tools:context=".ui.profile.ProfileActivity">
 
     <!-- Scrollable Profile Content -->
@@ -26,38 +27,41 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingTop="36dp"
+            android:paddingTop="16dp"
             android:paddingBottom="24dp">
 
             <!-- Top Header Bar -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="16dp">
+                android:clipChildren="false"
+                android:minHeight="56dp"
+                android:paddingBottom="12dp">
 
                 <TextView
                     android:id="@+id/tv_profile_title"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
+                    android:layout_toStartOf="@id/btn_business_mode"
                     android:layout_centerVertical="true"
                     android:text="Mi perfil"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <!-- Business Mode Button -->
                 <TextView
                     android:id="@+id/btn_business_mode"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_width="128dp"
+                    android:layout_height="44dp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:background="@drawable/bg_stitch_btn_secondary"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="16dp"
+                    android:paddingHorizontal="8dp"
                     android:text="Modo negocio"
                     android:textColor="@color/stitch_emerald_bright"
                     android:textSize="13sp"
@@ -79,7 +83,7 @@
                     android:layout_height="80dp"
                     android:background="@drawable/bg_avatar_circle"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="32sp"
                     android:textStyle="bold"
                     tools:text="S" />
@@ -89,7 +93,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_dark_primary"
                     android:textSize="20sp"
                     android:textStyle="bold"
                     tools:text="Sofía Martínez" />
@@ -99,7 +103,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="#B3A7F3D0"
+                    android:textColor="@color/text_dark_secondary"
                     android:textSize="12.5sp"
                     tools:text="sofia@email.com · Sonsonate" />
 
@@ -128,7 +132,7 @@
                         android:id="@+id/tv_stat_saved"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/stitch_mint_neon"
+                        android:textColor="@color/brand_green_primary"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         tools:text="12" />
@@ -138,7 +142,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Guardados"
-                        android:textColor="#B3A7F3D0"
+                        android:textColor="@color/text_dark_secondary"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -158,7 +162,7 @@
                         android:id="@+id/tv_stat_reviews"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/stitch_mint_neon"
+                        android:textColor="@color/brand_green_primary"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         tools:text="4" />
@@ -168,7 +172,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Reseñas"
-                        android:textColor="#B3A7F3D0"
+                        android:textColor="@color/text_dark_secondary"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -188,7 +192,7 @@
                         android:id="@+id/tv_stat_visits"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/stitch_mint_neon"
+                        android:textColor="@color/brand_green_primary"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         tools:text="8" />
@@ -198,7 +202,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Visitas"
-                        android:textColor="#B3A7F3D0"
+                        android:textColor="@color/text_dark_secondary"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -212,7 +216,7 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="10dp"
                 android:text="Mi cuenta"
-                android:textColor="@color/white"
+                android:textColor="@color/text_dark_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -292,7 +296,7 @@
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:text="Negocios guardados"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_dark_primary"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -300,7 +304,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="›"
-                        android:textColor="#A7F3D0"
+                        android:textColor="@color/brand_green_primary"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -336,7 +340,7 @@
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:text="Historial de visitas"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_dark_primary"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -344,7 +348,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="›"
-                        android:textColor="#A7F3D0"
+                        android:textColor="@color/brand_green_primary"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -380,7 +384,7 @@
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:text="Notificaciones"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_dark_primary"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -388,7 +392,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="›"
-                        android:textColor="#A7F3D0"
+                        android:textColor="@color/brand_green_primary"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -424,7 +428,7 @@
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:text="Configuración"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_dark_primary"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -432,7 +436,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="›"
-                        android:textColor="#A7F3D0"
+                        android:textColor="@color/brand_green_primary"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -466,12 +470,12 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:minHeight="62dp"
-        android:background="#01140E"
+        android:background="#FFFFFF"
         app:elevation="12dp"
         app:itemIconSize="22dp"
-        app:itemIconTint="@color/bottom_nav_dark_selector"
+        app:itemIconTint="@color/bottom_nav_light_selector"
         app:itemRippleColor="@null"
-        app:itemTextColor="@color/bottom_nav_dark_selector"
+        app:itemTextColor="@color/bottom_nav_light_selector"
         app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

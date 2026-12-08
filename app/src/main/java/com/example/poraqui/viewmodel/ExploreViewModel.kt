@@ -3,9 +3,13 @@ package com.example.poraqui.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.poraqui.data.model.Business
 import com.example.poraqui.data.repository.BusinessRepository
+import com.example.poraqui.data.repository.FirestoreResult
 import com.example.poraqui.ui.explore.FilterChipItem
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class ExploreViewModel(
     private val repository: BusinessRepository = BusinessRepository()
@@ -23,6 +27,8 @@ class ExploreViewModel(
     private val allBusinesses = mutableListOf<Business>()
     private var currentCategory = "Todos"
     private var currentQuery = ""
+    private var businessesJob: Job? = null
+    private var hasRealData = false
 
     init {
         loadData()
@@ -34,10 +40,38 @@ class ExploreViewModel(
         chipList.addAll(categories.map { FilterChipItem(it.name, it.iconEmoji) })
         _filterChips.value = chipList
 
-        repository.getBusinessesFromFirestore { list ->
-            allBusinesses.clear()
-            allBusinesses.addAll(list)
-            applyFilters()
+        if (businessesJob?.isActive == true) return
+        businessesJob = viewModelScope.launch {
+            repository.observeNearbyBusinesses().collect { result ->
+                when (result) {
+                    is FirestoreResult.Success -> {
+                        hasRealData = true
+                        allBusinesses.clear()
+                        allBusinesses.addAll(result.data)
+                        applyFilters()
+                    }
+                    is FirestoreResult.Empty -> {
+                        allBusinesses.clear()
+                        if (!hasRealData) {
+                            allBusinesses.addAll(repository.getDemoBusinesses())
+                        }
+                        applyFilters()
+                    }
+                    is FirestoreResult.NetworkError,
+                    is FirestoreResult.UnknownError -> {
+                        if (!hasRealData) {
+                            allBusinesses.clear()
+                            allBusinesses.addAll(repository.getDemoBusinesses())
+                            applyFilters()
+                        }
+                    }
+                    is FirestoreResult.PermissionDenied -> {
+                        hasRealData = false
+                        allBusinesses.clear()
+                        applyFilters()
+                    }
+                }
+            }
         }
     }
 
